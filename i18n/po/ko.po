@@ -1645,6 +1645,11 @@ msgstr "이 패키지의 모든 링크"
 msgid "All set: on a page with a video, use Tasks → Download video from a page."
 msgstr "모든 설정 완료: 비디오가 있는 페이지에서 작업 → 페이지에서 비디오 다운로드를 사용하세요."
 
+#. text in settingsnames.rs
+#. Import settings: Torrent settings' seeding limits stop a torrent only once it reaches every one that is on
+msgid "All the limits"
+msgstr ""
+
 #. text in the Download video window
 #. in the Subtitles list of Download video: every language the video's uploader gave
 msgid "All the uploader's"
@@ -1921,6 +1926,11 @@ msgid "Any free port"
 msgstr "사용 가능한 모든 포트"
 
 #. text in settingsnames.rs
+#. Import settings: Torrent settings' seeding limits stop a torrent at the first one it reaches
+msgid "Any limit"
+msgstr ""
+
+#. text in settingsnames.rs
 #. Import settings: no smallest size: files of any size are taken over
 msgid "Any size"
 msgstr "모든 크기"
@@ -2065,6 +2075,11 @@ msgstr "서비스에 요청 중..."
 #. the trailing ... means it is still going on: keep it
 msgid "Asking..."
 msgstr "요청 중..."
+
+#. text in phonesettings.rs; text in the Add torrent window
+#. Torrent settings, seeding limits: a choice: a finished torrent stops at the first of the limits above it reaches
+msgid "At the first limit reached"
+msgstr ""
 
 #. text in phonefiletree.rs
 #. the phone's torrent files: a filter chip that shows only sound files (songs)
@@ -8636,6 +8651,11 @@ msgstr "오디오 파일만 표지를 가질 수 있습니다. 비디오는 있�
 msgid "Only MP4 and MKV videos can hold subtitles"
 msgstr "MP4 및 MKV 비디오만 자막을 포함할 수 있습니다."
 
+#. text in phonesettings.rs; text in the Add torrent window
+#. Torrent settings, seeding limits: a choice: a finished torrent stops only once it has reached every limit above that is ticked
+msgid "Only once all are reached"
+msgstr ""
+
 #. text in the Options window
 #. Options → Remote, at the bottom of the page
 msgid "Only paired devices see or change anything. The first time, the phone's browser warns about MDM's own certificate: its fingerprint is the one above."
@@ -9757,7 +9777,7 @@ msgstr "대기열에서 제거"
 msgid "Remove it and its files"
 msgstr "토렌트 및 파일 삭제"
 
-#. text in sharelimits.rs
+#. text in phonesettings.rs; text in settingsnames.rs; text in sharelimits.rs; text in the Add torrent window
 #. Share limits, what happens once a limit is reached: the torrent goes from the download list; its files stay
 msgid "Remove it from the list"
 msgstr "목록에서 제거"
@@ -10579,7 +10599,7 @@ msgid "Sharing stopped"
 msgstr "공유를 중지했습니다."
 
 #. message or event log entry in the main window
-#. event log entry, past tense: a finished torrent stopped being shared after sending nothing to anyone for the time set in its Share limits; {time} = e.g. 30 min
+#. event log entry, past tense: a finished torrent stopped being shared after sending nothing to anyone for the time set in Torrent settings or its Share limits; {time} = e.g. 30 min
 #. {time} = a time of day (keep the braces as they are)
 msgid "Sharing stopped after sending nothing for {time}"
 msgstr "{time} 동안 업로드하지 않아 공유를 중지했습니다."
@@ -11394,7 +11414,7 @@ msgstr "중지"
 msgid "Stop after a sharing time"
 msgstr "공유 시간 후 중지"
 
-#. text in sharelimits.rs
+#. text in phonesettings.rs; text in settingsnames.rs; text in sharelimits.rs
 #. the phone's Share limits page: a switch; the time without uploading is under it
 msgid "Stop after a time without uploading"
 msgstr "업로드 없이 일정 시간이 지나면 중지"
@@ -11452,16 +11472,27 @@ msgstr "기본 다운로드 대기열 중지"
 msgid "Stop once enough other seeds share it"
 msgstr "다른 시드가 충분히 공유하면 중지"
 
-#. text in phonetorrent.rs; text in sharelimits.rs
+#. text in phonesettings.rs; text in phonetorrent.rs; text in settingsnames.rs; text in sharelimits.rs; text in the Add torrent window
 #. the phone's torrent page: a button: stop sharing a finished torrent with other people
 #. Share limits, what happens once a limit is reached: the torrent stops being shared and stays in the list
 msgid "Stop sharing"
 msgstr "공유 중지"
 
 #. text in the Add torrent window
+#. Torrent settings, under "Keep sharing": or stop sharing a finished torrent once it has sent nothing to anyone for the number of minutes in the box after it
+msgid "Stop sharing after sending nothing for"
+msgstr ""
+
+#. text in the Add torrent window
 #. Torrent settings, under "Keep sharing": or stop sharing a finished torrent after sharing it for the number of minutes in the box after it
 msgid "Stop sharing after sharing for"
 msgstr "다음 시간 동안 공유한 후 공유 중지:"
+
+#. text in phonesettings.rs; text in settingsnames.rs
+#. the phone's Settings → Torrents: a row: whether sharing stops at the first of the limits above reached, or only once all are; its value is one of the two choices below
+#. Import settings: Torrent settings' seeding limits stop a torrent at the first one reached, or only once all are
+msgid "Stop sharing at"
+msgstr ""
 
 #. text in the Add torrent window
 #. Torrent settings, under "Keep sharing": stop sharing a finished torrent once its share ratio (sent ÷ received) reaches the number in the box after it
@@ -13444,7 +13475,7 @@ msgstr "소요 시간: {duration}"
 msgid "Time taken: {duration}, average speed: {rate}"
 msgstr "소요 시간: {duration}, 평균 속도: {rate}"
 
-#. text in sharelimits.rs
+#. text in phonesettings.rs; text in settingsnames.rs; text in sharelimits.rs
 #. the phone's Share limits page: how long a finished torrent may share without sending anything to anyone
 msgid "Time without uploading"
 msgstr "업로드 없는 시간"
@@ -14670,7 +14701,7 @@ msgstr "“다운로드할 때마다 묻기”가 해제된 경우"
 msgid "When a download finishes and nothing else is downloading, waiting in a running queue or waiting for a queue's start time, MDM exits. Torrents that are only sharing don't keep it open, and exiting stops their sharing"
 msgstr "다른 다운로드가 진행 중이거나, 실행 중인 대기열에서 대기 중이거나, 대기열 시작 시간을 기다리는 다운로드가 없으면 MDM을 종료합니다. 배포 중인 토렌트는 종료를 막지 않으며 MDM이 종료되면 배포가 중단됩니다."
 
-#. text in sharelimits.rs
+#. text in phonesettings.rs; text in settingsnames.rs; text in sharelimits.rs; text in the Add torrent window
 #. Share limits: before the list of what happens once a limit is reached
 msgid "When a limit is reached:"
 msgstr "한도 도달 시:"

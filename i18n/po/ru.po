@@ -1808,6 +1808,11 @@ msgstr "Весь этот пакет"
 msgid "All set: on a page with a video, use Tasks → Download video from a page."
 msgstr "Всё готово: на странице с видео выберите Задачи → Загрузить видео со страницы."
 
+#. text in settingsnames.rs
+#. Import settings: Torrent settings' seeding limits stop a torrent only once it reaches every one that is on
+msgid "All the limits"
+msgstr ""
+
 #. text in the Download video window
 #. in the Subtitles list of Download video: every language the video's uploader gave
 msgid "All the uploader's"
@@ -2084,6 +2089,11 @@ msgid "Any free port"
 msgstr "Любой свободный порт"
 
 #. text in settingsnames.rs
+#. Import settings: Torrent settings' seeding limits stop a torrent at the first one it reaches
+msgid "Any limit"
+msgstr ""
+
+#. text in settingsnames.rs
 #. Import settings: no smallest size: files of any size are taken over
 msgid "Any size"
 msgstr "Любой размер"
@@ -2228,6 +2238,11 @@ msgstr "Запрос к сервису..."
 #. the trailing ... means it is still going on: keep it
 msgid "Asking..."
 msgstr "Запрос..."
+
+#. text in phonesettings.rs; text in the Add torrent window
+#. Torrent settings, seeding limits: a choice: a finished torrent stops at the first of the limits above it reaches
+msgid "At the first limit reached"
+msgstr ""
 
 #. text in phonefiletree.rs
 #. the phone's torrent files: a filter chip that shows only sound files (songs)
@@ -8799,6 +8814,11 @@ msgstr "Только аудиофайл получает обложку: вид�
 msgid "Only MP4 and MKV videos can hold subtitles"
 msgstr "Только видео MP4 и MKV могут содержать субтитры"
 
+#. text in phonesettings.rs; text in the Add torrent window
+#. Torrent settings, seeding limits: a choice: a finished torrent stops only once it has reached every limit above that is ticked
+msgid "Only once all are reached"
+msgstr ""
+
 #. text in the Options window
 #. Options → Remote, at the bottom of the page
 msgid "Only paired devices see or change anything. The first time, the phone's browser warns about MDM's own certificate: its fingerprint is the one above."
@@ -9920,7 +9940,7 @@ msgstr "Удалить из очереди"
 msgid "Remove it and its files"
 msgstr "Удалить торрент и его файлы"
 
-#. text in sharelimits.rs
+#. text in phonesettings.rs; text in settingsnames.rs; text in sharelimits.rs; text in the Add torrent window
 #. Share limits, what happens once a limit is reached: the torrent goes from the download list; its files stay
 msgid "Remove it from the list"
 msgstr "Удалить из списка"
@@ -10742,7 +10762,7 @@ msgid "Sharing stopped"
 msgstr "Раздача остановлена"
 
 #. message or event log entry in the main window
-#. event log entry, past tense: a finished torrent stopped being shared after sending nothing to anyone for the time set in its Share limits; {time} = e.g. 30 min
+#. event log entry, past tense: a finished torrent stopped being shared after sending nothing to anyone for the time set in Torrent settings or its Share limits; {time} = e.g. 30 min
 #. {time} = a time of day (keep the braces as they are)
 msgid "Sharing stopped after sending nothing for {time}"
 msgstr "Раздача остановлена из-за отсутствия отдачи в течение {time}"
@@ -11557,7 +11577,7 @@ msgstr "Остановить"
 msgid "Stop after a sharing time"
 msgstr "Остановить после времени раздачи"
 
-#. text in sharelimits.rs
+#. text in phonesettings.rs; text in settingsnames.rs; text in sharelimits.rs
 #. the phone's Share limits page: a switch; the time without uploading is under it
 msgid "Stop after a time without uploading"
 msgstr "Останавливать при отсутствии отдачи"
@@ -11615,16 +11635,27 @@ msgstr "Остановить основную очередь загрузки"
 msgid "Stop once enough other seeds share it"
 msgstr "Останавливать при достаточном числе других сидов"
 
-#. text in phonetorrent.rs; text in sharelimits.rs
+#. text in phonesettings.rs; text in phonetorrent.rs; text in settingsnames.rs; text in sharelimits.rs; text in the Add torrent window
 #. the phone's torrent page: a button: stop sharing a finished torrent with other people
 #. Share limits, what happens once a limit is reached: the torrent stops being shared and stays in the list
 msgid "Stop sharing"
 msgstr "Остановить раздачу"
 
 #. text in the Add torrent window
+#. Torrent settings, under "Keep sharing": or stop sharing a finished torrent once it has sent nothing to anyone for the number of minutes in the box after it
+msgid "Stop sharing after sending nothing for"
+msgstr ""
+
+#. text in the Add torrent window
 #. Torrent settings, under "Keep sharing": or stop sharing a finished torrent after sharing it for the number of minutes in the box after it
 msgid "Stop sharing after sharing for"
 msgstr "Остановить раздачу после раздачи в течение"
+
+#. text in phonesettings.rs; text in settingsnames.rs
+#. the phone's Settings → Torrents: a row: whether sharing stops at the first of the limits above reached, or only once all are; its value is one of the two choices below
+#. Import settings: Torrent settings' seeding limits stop a torrent at the first one reached, or only once all are
+msgid "Stop sharing at"
+msgstr ""
 
 #. text in the Add torrent window
 #. Torrent settings, under "Keep sharing": stop sharing a finished torrent once its share ratio (sent ÷ received) reaches the number in the box after it
@@ -13607,7 +13638,7 @@ msgstr "Затраченное время: {duration}"
 msgid "Time taken: {duration}, average speed: {rate}"
 msgstr "Затраченное время: {duration}, средняя скорость: {rate}"
 
-#. text in sharelimits.rs
+#. text in phonesettings.rs; text in settingsnames.rs; text in sharelimits.rs
 #. the phone's Share limits page: how long a finished torrent may share without sending anything to anyone
 msgid "Time without uploading"
 msgstr "Время без отдачи"
@@ -14833,7 +14864,7 @@ msgstr "Когда «Спрашивать перед каждой загрузк
 msgid "When a download finishes and nothing else is downloading, waiting in a running queue or waiting for a queue's start time, MDM exits. Torrents that are only sharing don't keep it open, and exiting stops their sharing"
 msgstr "Когда загрузка завершится и других активных загрузок не останется (ни в запущенной очереди, ни в ожидании времени запуска), MDM завершит работу. Торренты, которые только раздаются, не удерживают программу открытой, и при выходе их раздача прекратится"
 
-#. text in sharelimits.rs
+#. text in phonesettings.rs; text in settingsnames.rs; text in sharelimits.rs; text in the Add torrent window
 #. Share limits: before the list of what happens once a limit is reached
 msgid "When a limit is reached:"
 msgstr "При достижении ограничения:"

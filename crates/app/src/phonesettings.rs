@@ -156,6 +156,12 @@ enum Edit {
     Seeds,
     /// #2654: Torrent settings → Encryption.
     Encryption,
+    /// The minutes of sharing without sending anything sharing stops at.
+    Inactive,
+    /// Whether the first limit reached stops sharing, or all of them.
+    StopAt,
+    /// What happens to a finished torrent at a limit.
+    StopThen,
 }
 
 /// A settings page (one [`Section`]), with the dialog or form open over it.
@@ -233,6 +239,16 @@ enum Tap {
 const DUPLICATE_TITLE: &str = crate::i18n::mark("When a link is already in the list");
 // i18n: the phone's Settings → Torrents: a row; the number of other seeds (peers that have the whole torrent) at which sharing stops
 const SEEDS_TITLE: &str = crate::i18n::mark("Other seeds");
+// i18n: the phone's Settings → Torrents: a row: whether sharing stops at the first of the limits above reached, or only once all are; its value is one of the two choices below
+const STOP_AT_TITLE: &str = crate::i18n::mark("Stop sharing at");
+const STOP_AT: [&str; 2] = [
+    crate::i18n::mark("At the first limit reached"),
+    crate::i18n::mark("Only once all are reached"),
+];
+const STOP_THEN: [&str; 2] = [
+    crate::i18n::mark("Stop sharing"),
+    crate::i18n::mark("Remove it from the list"),
+];
 const DUPLICATE: [&str; 4] = [
     // i18n: the phone's Settings → General → "When a link is already in the list": a sheet asks each time
     crate::i18n::mark("Ask each time"),
@@ -661,6 +677,30 @@ impl App {
                         None,
                         range_text(1, 10_000),
                     ),
+                    Edit::Inactive => number(
+                        crate::i18n::t("Time without uploading"),
+                        s.torrent_stop_inactive.max(1).to_string(),
+                        Some(crate::i18n::t("minutes")),
+                        range_text(1, 1_000_000),
+                    ),
+                    Edit::StopAt => Dialog::choice(
+                        crate::i18n::t(STOP_AT_TITLE),
+                        STOP_AT
+                            .iter()
+                            .map(|o| crate::i18n::t(o).to_owned())
+                            .collect(),
+                        Some(usize::from(s.torrent_stop_all)),
+                    ),
+                    Edit::StopThen => Dialog::choice(
+                        no_colon(crate::i18n::t("When a limit is reached:")),
+                        STOP_THEN
+                            .iter()
+                            .map(|o| crate::i18n::t(o).to_owned())
+                            .collect(),
+                        Some(usize::from(
+                            s.sharing_limits().then == crate::torrents::ShareEnd::Remove,
+                        )),
+                    ),
                     Edit::Encryption => Dialog::choice(
                         no_colon(crate::i18n::t("Encryption:")),
                         crate::torrentdlg::ENCRYPTION
@@ -734,6 +774,16 @@ impl App {
                 } else if edit == Edit::Encryption {
                     new.torrent_encryption = crate::torrentdlg::encryption_of(k);
                     self.phone_apply(new);
+                } else if edit == Edit::StopAt {
+                    new.torrent_stop_all = k == 1;
+                    self.phone_apply(new);
+                } else if edit == Edit::StopThen {
+                    new.torrent_stop_then = if k == 1 {
+                        crate::torrents::ShareEnd::Remove
+                    } else {
+                        crate::torrents::ShareEnd::Stop
+                    };
+                    self.phone_apply(new);
                 }
                 true
             }
@@ -802,7 +852,14 @@ impl App {
                         }
                         None => Err(range(1, 10_000)),
                     },
-                    Edit::Duplicate | Edit::Encryption => Ok(()),
+                    Edit::Inactive => match int.filter(|n| *n >= 1) {
+                        Some(n) => {
+                            new.torrent_stop_inactive = n.min(u64::from(u32::MAX)) as u32;
+                            Ok(())
+                        }
+                        None => Err(range(1, 1_000_000)),
+                    },
+                    Edit::Duplicate | Edit::Encryption | Edit::StopAt | Edit::StopThen => Ok(()),
                 };
                 match ok {
                     Ok(()) => {
@@ -1080,6 +1137,44 @@ impl App {
                     .enabled(s.torrent_stop_seeds_on);
                 if kit::row(ui, id("seeds"), &r).clicked() {
                     tap = Tap::Open(Edit::Seeds);
+                }
+                // A time without sending anything, as a torrent's own Share limits have.
+                let idle = sharing_time(s.torrent_stop_inactive.max(1));
+                switch(
+                    ui,
+                    &mut tap,
+                    crate::i18n::t("Stop after a time without uploading"),
+                    s.torrent_stop_inactive_on,
+                    |s| s.torrent_stop_inactive_on = !s.torrent_stop_inactive_on,
+                );
+                let r = Row::new(crate::i18n::t("Time without uploading"))
+                    .trailing(Trailing::Value(&idle))
+                    .enabled(s.torrent_stop_inactive_on);
+                if kit::row(ui, id("inactive"), &r).clicked() {
+                    tap = Tap::Open(Edit::Inactive);
+                }
+                // Any limit or all of them, and what happens then.
+                let limited = s.torrent_stop_ratio_on
+                    || s.torrent_stop_minutes_on
+                    || s.torrent_stop_seeds_on
+                    || s.torrent_stop_inactive_on;
+                let at = crate::i18n::t(STOP_AT[usize::from(s.torrent_stop_all)]);
+                let r = Row::new(crate::i18n::t(STOP_AT_TITLE))
+                    .trailing(Trailing::Value(at))
+                    .enabled(limited);
+                if kit::row(ui, id("stop-at"), &r).clicked() {
+                    tap = Tap::Open(Edit::StopAt);
+                }
+                let then = crate::i18n::t(
+                    STOP_THEN
+                        [usize::from(s.sharing_limits().then == crate::torrents::ShareEnd::Remove)],
+                );
+                let then_title = no_colon(crate::i18n::t("When a limit is reached:"));
+                let r = Row::new(then_title)
+                    .trailing(Trailing::Value(then))
+                    .enabled(limited);
+                if kit::row(ui, id("stop-then"), &r).clicked() {
+                    tap = Tap::Open(Edit::StopThen);
                 }
                 // #2577: a phone shares over Wi-Fi only, and at most half its upload speed.
                 switch(

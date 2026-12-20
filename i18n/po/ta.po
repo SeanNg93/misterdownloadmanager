@@ -1730,6 +1730,11 @@ msgstr "இந்தத் தொகுப்பிலுள்ள அனைத�
 msgid "All set: on a page with a video, use Tasks → Download video from a page."
 msgstr "அனைத்தும் தயாராக உள்ளது: வீடியோ உள்ள பக்கத்தில், பணிகள் → பக்கத்திலிருந்து வீடியோவைப் பதிவிறக்கு என்பதைப் பயன்படுத்தவும்."
 
+#. text in settingsnames.rs
+#. Import settings: Torrent settings' seeding limits stop a torrent only once it reaches every one that is on
+msgid "All the limits"
+msgstr ""
+
 #. text in the Download video window
 #. in the Subtitles list of Download video: every language the video's uploader gave
 msgid "All the uploader's"
@@ -2006,6 +2011,11 @@ msgid "Any free port"
 msgstr "ஏதேனும் ஒரு இலவச போர்ட்"
 
 #. text in settingsnames.rs
+#. Import settings: Torrent settings' seeding limits stop a torrent at the first one it reaches
+msgid "Any limit"
+msgstr ""
+
+#. text in settingsnames.rs
 #. Import settings: no smallest size: files of any size are taken over
 msgid "Any size"
 msgstr "எந்த அளவும்"
@@ -2150,6 +2160,11 @@ msgstr "சேவையைக் கேட்கிறது..."
 #. the trailing ... means it is still going on: keep it
 msgid "Asking..."
 msgstr "கேட்கிறது..."
+
+#. text in phonesettings.rs; text in the Add torrent window
+#. Torrent settings, seeding limits: a choice: a finished torrent stops at the first of the limits above it reaches
+msgid "At the first limit reached"
+msgstr ""
 
 #. text in phonefiletree.rs
 #. the phone's torrent files: a filter chip that shows only sound files (songs)
@@ -8721,6 +8736,11 @@ msgstr "ஆடியோ கோப்பிற்கு மட்டுமே அ
 msgid "Only MP4 and MKV videos can hold subtitles"
 msgstr "MP4 மற்றும் MKV வீடியோக்கள் மட்டுமே வசனங்களை வைத்திருக்க முடியும்"
 
+#. text in phonesettings.rs; text in the Add torrent window
+#. Torrent settings, seeding limits: a choice: a finished torrent stops only once it has reached every limit above that is ticked
+msgid "Only once all are reached"
+msgstr ""
+
 #. text in the Options window
 #. Options → Remote, at the bottom of the page
 msgid "Only paired devices see or change anything. The first time, the phone's browser warns about MDM's own certificate: its fingerprint is the one above."
@@ -9842,7 +9862,7 @@ msgstr "வரிசையில் இருந்து அகற்று"
 msgid "Remove it and its files"
 msgstr "இதையும் இதன் கோப்புகளையும் நீக்கவும்"
 
-#. text in sharelimits.rs
+#. text in phonesettings.rs; text in settingsnames.rs; text in sharelimits.rs; text in the Add torrent window
 #. Share limits, what happens once a limit is reached: the torrent goes from the download list; its files stay
 msgid "Remove it from the list"
 msgstr "பட்டியலில் இருந்து இதை நீக்கு"
@@ -10664,7 +10684,7 @@ msgid "Sharing stopped"
 msgstr "பகிர்வு நிறுத்தப்பட்டது"
 
 #. message or event log entry in the main window
-#. event log entry, past tense: a finished torrent stopped being shared after sending nothing to anyone for the time set in its Share limits; {time} = e.g. 30 min
+#. event log entry, past tense: a finished torrent stopped being shared after sending nothing to anyone for the time set in Torrent settings or its Share limits; {time} = e.g. 30 min
 #. {time} = a time of day (keep the braces as they are)
 msgid "Sharing stopped after sending nothing for {time}"
 msgstr "{time} வரை எதுவும் அனுப்பப்படாததால் பகிர்வு நிறுத்தப்பட்டது"
@@ -11479,7 +11499,7 @@ msgstr "நிறுத்து"
 msgid "Stop after a sharing time"
 msgstr "பகிர்வு நேரத்திற்குப் பிறகு நிறுத்து"
 
-#. text in sharelimits.rs
+#. text in phonesettings.rs; text in settingsnames.rs; text in sharelimits.rs
 #. the phone's Share limits page: a switch; the time without uploading is under it
 msgid "Stop after a time without uploading"
 msgstr "பதிவேற்றம் இல்லாமல் குறிப்பிட்ட நேரத்திற்குப் பின் நிறுத்தவும்"
@@ -11537,16 +11557,27 @@ msgstr "முக்கிய பதிவிறக்க வரிசையை 
 msgid "Stop once enough other seeds share it"
 msgstr "போதுமான பிற சீட்கள் பகிரும்போது நிறுத்து"
 
-#. text in phonetorrent.rs; text in sharelimits.rs
+#. text in phonesettings.rs; text in phonetorrent.rs; text in settingsnames.rs; text in sharelimits.rs; text in the Add torrent window
 #. the phone's torrent page: a button: stop sharing a finished torrent with other people
 #. Share limits, what happens once a limit is reached: the torrent stops being shared and stays in the list
 msgid "Stop sharing"
 msgstr "பகிர்வதை நிறுத்தவும்"
 
 #. text in the Add torrent window
+#. Torrent settings, under "Keep sharing": or stop sharing a finished torrent once it has sent nothing to anyone for the number of minutes in the box after it
+msgid "Stop sharing after sending nothing for"
+msgstr ""
+
+#. text in the Add torrent window
 #. Torrent settings, under "Keep sharing": or stop sharing a finished torrent after sharing it for the number of minutes in the box after it
 msgid "Stop sharing after sharing for"
 msgstr "பகிர்ந்த பிறகு பகிர்வை நிறுத்து"
+
+#. text in phonesettings.rs; text in settingsnames.rs
+#. the phone's Settings → Torrents: a row: whether sharing stops at the first of the limits above reached, or only once all are; its value is one of the two choices below
+#. Import settings: Torrent settings' seeding limits stop a torrent at the first one reached, or only once all are
+msgid "Stop sharing at"
+msgstr ""
 
 #. text in the Add torrent window
 #. Torrent settings, under "Keep sharing": stop sharing a finished torrent once its share ratio (sent ÷ received) reaches the number in the box after it
@@ -13529,7 +13560,7 @@ msgstr "எடுத்துக்கொண்ட நேரம்: {duration}"
 msgid "Time taken: {duration}, average speed: {rate}"
 msgstr "எடுத்துக்கொண்ட நேரம்: {duration}, சராசரி வேகம்: {rate}"
 
-#. text in sharelimits.rs
+#. text in phonesettings.rs; text in settingsnames.rs; text in sharelimits.rs
 #. the phone's Share limits page: how long a finished torrent may share without sending anything to anyone
 msgid "Time without uploading"
 msgstr "பதிவேற்றம் செய்யப்படாத நேரம்"
@@ -14755,7 +14786,7 @@ msgstr "“ஒவ்வொரு பதிவிறக்கத்திற்�
 msgid "When a download finishes and nothing else is downloading, waiting in a running queue or waiting for a queue's start time, MDM exits. Torrents that are only sharing don't keep it open, and exiting stops their sharing"
 msgstr "ஒரு பதிவிறக்கம் முடிந்து, வேறு எதுவும் பதிவிறக்கப்படாமல், இயங்கும் வரிசையில் அல்லது வரிசை தொடங்கும் நேரத்திற்காகக் காத்திருக்காமல் இருக்கும்போது MDM வெளியேறும். பகிர மட்டுமே செய்யும் டோரண்ட்கள் இதைத் திறந்து வைத்திருக்காது, வெளியேறும்போது அவற்றின் பகிர்வும் நிறுத்தப்படும்"
 
-#. text in sharelimits.rs
+#. text in phonesettings.rs; text in settingsnames.rs; text in sharelimits.rs; text in the Add torrent window
 #. Share limits: before the list of what happens once a limit is reached
 msgid "When a limit is reached:"
 msgstr "வரம்பை எட்டும்போது:"

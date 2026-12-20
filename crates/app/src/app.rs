@@ -4828,9 +4828,9 @@ impl App {
             if st.phase == mdm_torrent::Phase::Finished
                 && let Some(why) = crate::torrents::sharing_limit_reached(spec, st.done, limits)
             {
-                // Its own choice (#2738): off the list (its files too, as chosen and asked
-                // then), after this pass; else sharing stops and it stays.
-                match crate::torrents::share_end(spec) {
+                // Its own choice (#2738), else Torrent settings': off the list (its files too,
+                // as chosen and asked then), after this pass; or sharing stops and it stays.
+                match crate::torrents::share_end(spec, limits) {
                     crate::torrents::ShareEnd::Stop => {
                         let (t2, hash) = (t.clone(), spec.hash.clone());
                         self.rt.spawn(async move {
@@ -4881,7 +4881,7 @@ impl App {
                 mdm_torrent::Phase::Finished => {
                     sharing_now.push(spec.hash.clone());
                     ShareNow::On {
-                        stops_at: spec.share.map_or(limits.ratio, |s| s.limits().ratio),
+                        stops_at: spec.share.map_or(limits, |s| s.limits()).stops_at(),
                     }
                 }
                 mdm_torrent::Phase::Paused if self.metered_gate.holds(&spec.hash) => {
@@ -8880,6 +8880,10 @@ impl App {
         s.torrent_stop_minutes = seeding.minutes;
         s.torrent_stop_seeds_on = seeding.seeds_on;
         s.torrent_stop_seeds = seeding.seeds;
+        s.torrent_stop_inactive_on = seeding.inactive_on;
+        s.torrent_stop_inactive = seeding.inactive;
+        s.torrent_stop_all = seeding.all;
+        s.torrent_stop_then = seeding.then;
         if share
             && self.settings.shares_finished()
             && share == self.settings.torrent_keep_sharing
@@ -21973,7 +21977,8 @@ impl App {
                     it.torrent
                         .as_ref()
                         .and_then(|t| t.share)
-                        .map_or(self.settings.sharing_limits().ratio, |s| s.limits().ratio),
+                        .map_or(self.settings.sharing_limits(), |s| s.limits())
+                        .stops_at(),
                 );
             }
             if p.host.is_none() {
@@ -23141,7 +23146,7 @@ fn sharing_stopped_note(why: crate::torrents::Reached) -> String {
             &[("time", &model::time(s as f64))],
         ),
         crate::torrents::Reached::Idle(s) => crate::i18n::fmt(
-            // i18n: event log entry, past tense: a finished torrent stopped being shared after sending nothing to anyone for the time set in its Share limits; {time} = e.g. 30 min
+            // i18n: event log entry, past tense: a finished torrent stopped being shared after sending nothing to anyone for the time set in Torrent settings or its Share limits; {time} = e.g. 30 min
             crate::i18n::t("Sharing stopped after sending nothing for {time}"),
             &[("time", &model::time(s as f64))],
         ),
