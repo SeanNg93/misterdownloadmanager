@@ -80,6 +80,11 @@ pub struct TorrentSpec {
     /// Torrent settings' "other seeds" limit, kept so a stopped torrent stays stopped.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub other_seeds: u32,
+    /// The person wants it on the list whatever limit it reaches: they started it by hand after
+    /// it had finished, or kept it when Torrent settings would have taken it off. A limit then
+    /// only stops its sharing. Limits of its own set later decide again.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub stays: bool,
     /// Its chosen files' priorities (#2738): each file's level by its index in the torrent
     /// (`mdm_torrent::FilePriority::level`: 0 Normal, 1 High, 2 Maximum), trailing Normal ones
     /// left out; empty: all Normal. A file not chosen ([`files`](Self::files)) is Skip,
@@ -137,8 +142,11 @@ fn is_zero(n: &u32) -> bool {
 }
 
 /// What happens to `spec` when it reaches a share limit: its own choice, else Torrent
-/// settings' (`limits`).
+/// settings' (`limits`). One the person keeps on the list ([`TorrentSpec::stays`]) only stops.
 pub fn share_end(spec: &TorrentSpec, limits: SharingLimits) -> ShareEnd {
+    if spec.stays {
+        return ShareEnd::Stop;
+    }
     spec.share.map_or(limits.then, |s| s.then)
 }
 
@@ -275,11 +283,55 @@ pub struct SharingLimits {
 }
 
 impl SharingLimits {
+    /// How many limits are on.
+    pub fn count(&self) -> usize {
+        [
+            self.ratio.is_some(),
+            self.secs.is_some(),
+            self.idle_secs.is_some(),
+            self.seeds.is_some(),
+        ]
+        .into_iter()
+        .filter(|on| *on)
+        .count()
+    }
+
+    /// Whether both stop the same torrents at the same moment, whatever happens to them then.
+    pub fn stops_as(&self, other: &Self) -> bool {
+        let alike = |l: &Self| SharingLimits {
+            then: ShareEnd::Stop,
+            ..*l
+        };
+        alike(self) == alike(other)
+    }
+
     /// The share ratio a sharing torrent's row says it stops at: only when the ratio alone
     /// decides it (with All, the other limits must be reached too).
     pub fn stops_at(&self) -> Option<f64> {
         let others = self.secs.is_some() || self.idle_secs.is_some() || self.seeds.is_some();
         self.ratio.filter(|_| !(self.all && others))
+    }
+}
+
+/// The whole seconds that pass between two looks at the finished torrents, on the clock that
+/// stands still while the computer sleeps (`model::awake_us`): a night asleep is neither time
+/// shared nor time without sending. Windows' `Instant` runs on through sleep, so it isn't used.
+#[derive(Clone, Copy, Debug)]
+pub struct AwakeSeconds {
+    /// Up to where the time was counted (microseconds, awake).
+    counted_us: u64,
+}
+
+impl AwakeSeconds {
+    pub fn new(now_us: u64) -> Self {
+        AwakeSeconds { counted_us: now_us }
+    }
+
+    /// The whole seconds since the last look; the rest counts at the next one.
+    pub fn take(&mut self, now_us: u64) -> u64 {
+        let secs = now_us.saturating_sub(self.counted_us) / 1_000_000;
+        self.counted_us += secs * 1_000_000;
+        secs
     }
 }
 
@@ -1071,6 +1123,14 @@ impl Host {
             initializing: Arc::new(Mutex::new(HashMap::new())),
         };
         host.set_config(wanted);
+        host
+    }
+
+    /// A host whose session already runs (a test's own, off the network).
+    #[cfg(test)]
+    pub(crate) fn running(session: Arc<Torrents>) -> Self {
+        let host = Self::new(None);
+        *host.cell.try_lock().expect("a new host's") = Some(session);
         host
     }
 
@@ -3474,6 +3534,7 @@ mod tests {
             share: None,
             idle_secs: 0,
             other_seeds: 0,
+            stays: false,
             priorities: Vec::new(),
         }
     }
@@ -4717,6 +4778,51 @@ mod tests {
         assert_eq!(ratio_all.stops_at(), Some(1.0));
     }
 
+    /// Time shared counts whole seconds awake: every look's seconds add up to the time gone by,
+    /// however the looks fall, and a sleep between two looks (the awake clock stands still, or
+    /// moves by what the computer was awake) adds nothing.
+    #[test]
+    fn time_shared_counts_awake_seconds_only() {
+        let start = 7_300_000;
+        let mut clock = AwakeSeconds::new(start);
+        let (mut now, mut counted) = (start, 0);
+        for step in 0..5_000u64 {
+            now += step * 7_919 % 3_500_000;
+            counted += clock.take(now);
+            assert_eq!(counted, (now - start) / 1_000_000, "at look {step}");
+        }
+        assert_eq!(clock.take(now), 0, "asleep since the last look");
+        assert_eq!(clock.take(now - 1_000), 0, "never back");
+    }
+
+    /// One the person keeps on the list only stops, whoever chose the removal; lists saved
+    /// before say nothing about it, and nothing more is written for the others.
+    #[test]
+    fn a_torrent_kept_on_the_list_only_stops() {
+        let old = r#"{"hash":"h","files":null,"folder":"set"}"#;
+        let mut spec: TorrentSpec = serde_json::from_str(old).unwrap();
+        assert!(!spec.stays);
+        assert!(!serde_json::to_string(&spec).unwrap().contains("stays"));
+        let remove = SharingLimits {
+            ratio: Some(1.0),
+            then: ShareEnd::Remove,
+            ..Default::default()
+        };
+        assert_eq!(share_end(&spec, remove), ShareEnd::Remove);
+        spec.stays = true;
+        assert_eq!(share_end(&spec, remove), ShareEnd::Stop);
+        let back: TorrentSpec =
+            serde_json::from_str(&serde_json::to_string(&spec).unwrap()).unwrap();
+        assert!(back.stays);
+        // What happens then doesn't change which torrents stop.
+        let stop = SharingLimits {
+            then: ShareEnd::Stop,
+            ..remove
+        };
+        assert!(stop.stops_as(&remove) && stop != remove);
+        assert!(!stop.stops_as(&SharingLimits { all: true, ..stop }));
+    }
+
     /// Settings saved before have the new limits off, any limit, and sharing stops; taking the
     /// files too never comes from Torrent settings.
     #[test]
@@ -4803,6 +4909,7 @@ mod tests {
             share: None,
             idle_secs: 0,
             other_seeds: 0,
+            stays: false,
             priorities: Vec::new(),
         };
         let off = SharingLimits::default();
@@ -4862,6 +4969,7 @@ mod tests {
             share: None,
             idle_secs: 0,
             other_seeds: 2,
+            stays: false,
             priorities: Vec::new(),
         };
         let three = SharingLimits {

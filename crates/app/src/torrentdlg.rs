@@ -1454,6 +1454,13 @@ pub struct Seeding {
     pub then: crate::torrents::ShareEnd,
 }
 
+// i18n: Torrent settings, what happens once a limit is reached: the torrent leaves the download list, and its files stay on the disk. As short as it can be: a list's choice
+pub const REMOVE_KEEP_FILES: &str = crate::i18n::mark("Remove from the list, keep the files");
+// i18n: Torrent settings, under "At the first limit reached" and "Only once all are reached": with the second one, a torrent that nobody downloads from may never reach every limit
+pub const ALL_LIMITS_HINT: &str = crate::i18n::mark(
+    "With all of them, a torrent nobody downloads from may be shared until you stop it.",
+);
+
 /// Torrent settings' choices of what happens at a seeding limit, in the list's order (taking
 /// the files off the disk too is a torrent's own Share limits' only).
 const STOP_THEN: [crate::torrents::ShareEnd; 2] = [
@@ -1622,7 +1629,7 @@ fn tab_title(i: usize) -> &'static str {
 /// OK and Cancel row under it. A page's controls are placed from `PAGE` (English, from the
 /// window's origin), within x 14..456 and y 16..(`PANE_H` − 36) of it.
 const WIDTH: f32 = 490.0;
-const PANE_H: f32 = 324.0;
+const PANE_H: f32 = 342.0;
 const PAGE: egui::Vec2 = egui::vec2(8.0, 24.0);
 /// Where a page's captions stop (English, from `PAGE`): 13 px inside the pane's right edge.
 const PAGE_RIGHT: f32 = 458.0;
@@ -2271,19 +2278,29 @@ impl TorrentSettings {
             ui,
             &p,
             o.x + 32.0,
-            o.y + 192.0,
+            o.y + 187.0,
+            crate::i18n::t(ALL_LIMITS_HINT),
+            winui::MUTED(),
+            o.x + PAGE_RIGHT,
+            ("torrent-settings", 32),
+        );
+        winui::fit(
+            ui,
+            &p,
+            o.x + 32.0,
+            o.y + 210.0,
             crate::i18n::t("When a limit is reached:"),
             if limited {
                 winui::TEXT()
             } else {
                 winui::MUTED()
             },
-            o.x + 226.0,
+            o.x + 206.0,
             ("torrent-settings", 31),
         );
         let ends = [
             crate::i18n::t("Stop sharing"),
-            crate::i18n::t("Remove it from the list"),
+            crate::i18n::t(REMOVE_KEEP_FILES),
         ];
         let at = STOP_THEN
             .iter()
@@ -2291,7 +2308,7 @@ impl TorrentSettings {
             .unwrap_or(0);
         if let Some(k) = winui::combo_light_named(
             ui,
-            r(o, 230.0, 178.0, 226.0, 22.0),
+            r(o, 210.0, 196.0, 246.0, 22.0),
             &ends,
             at,
             limited,
@@ -2303,18 +2320,18 @@ impl TorrentSettings {
         // #2577: no sharing over mobile data or a hotspot; on by default.
         winui::checkbox_until(
             ui,
-            pos2(o.x + 32.0, o.y + 204.0),
+            pos2(o.x + 32.0, o.y + 222.0),
             &mut self.metered,
             // i18n: Torrent settings, under "Keep sharing": sharing pauses while the internet connection is metered (mobile data, a phone's hotspot, a Wi-Fi marked as metered)
             "Pause sharing on metered connections (mobile data, hotspots)",
             share,
             until,
         );
-        winui::etched_h(&p, o.x + 14.0, o.y + 230.0, 442.0);
+        winui::etched_h(&p, o.x + 14.0, o.y + 248.0, 442.0);
         // The upload speed: what torrents send while they download and while they share.
         winui::checkbox_until(
             ui,
-            pos2(o.x + 14.0, o.y + 242.0),
+            pos2(o.x + 14.0, o.y + 260.0),
             &mut self.upload_on,
             // i18n: Torrent settings: an upload speed limit for all torrents together, followed by a box with the speed and "KBytes/sec"
             "Limit uploading for all torrents to",
@@ -2323,7 +2340,7 @@ impl TorrentSettings {
         );
         winui::edit_right(
             ui,
-            r(o, 330.0, 239.0, 60.0, 22.0),
+            r(o, 330.0, 257.0, 60.0, 22.0),
             &mut self.upload_kb,
             self.upload_on,
         );
@@ -2333,7 +2350,7 @@ impl TorrentSettings {
             ui,
             &p,
             o.x + 396.0,
-            o.y + 254.0,
+            o.y + 272.0,
             crate::i18n::t("KBytes/sec"),
             if self.upload_on {
                 winui::TEXT()
@@ -2346,7 +2363,7 @@ impl TorrentSettings {
         // #2577: at most half the measured upload speed; on by default.
         winui::checkbox_until(
             ui,
-            pos2(o.x + 14.0, o.y + 264.0),
+            pos2(o.x + 14.0, o.y + 282.0),
             &mut self.upload_auto,
             // i18n: Torrent settings: all torrents together upload at most half of the connection's upload speed, which MDM measures
             "Use at most half of my upload speed (measured automatically)",
@@ -2357,7 +2374,7 @@ impl TorrentSettings {
             ui,
             &p,
             o.x + 32.0,
-            o.y + 292.0,
+            o.y + 310.0,
             measured,
             winui::MUTED(),
             o.x + PAGE_RIGHT,

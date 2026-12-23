@@ -66,7 +66,7 @@ const STOP_AT: &[(&str, &str)] = &[
 /// Torrent settings: what happens to a finished torrent at a seeding limit.
 const STOP_THEN: &[(&str, &str)] = &[
     ("Stop", crate::i18n::mark("Stop sharing")),
-    ("Remove", crate::i18n::mark("Remove it from the list")),
+    ("Remove", crate::torrentdlg::REMOVE_KEEP_FILES),
 ];
 
 const ON_OFF_ALLOWED: &[(&str, &str)] = &[

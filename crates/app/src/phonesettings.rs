@@ -247,7 +247,7 @@ const STOP_AT: [&str; 2] = [
 ];
 const STOP_THEN: [&str; 2] = [
     crate::i18n::mark("Stop sharing"),
-    crate::i18n::mark("Remove it from the list"),
+    crate::torrentdlg::REMOVE_KEEP_FILES,
 ];
 const DUPLICATE: [&str; 4] = [
     // i18n: the phone's Settings → General → "When a link is already in the list": a sheet asks each time
@@ -909,8 +909,10 @@ impl App {
         if share != before.torrent_keep_sharing {
             self.settings.torrent_share_asked = true;
         }
-        if (share, self.settings.sharing_limits())
-            != (before.torrent_keep_sharing, before.sharing_limits())
+        let (was, limits) = (before.sharing_limits(), self.settings.sharing_limits());
+        // Another choice of what happens at a limit alone shares nothing again: the person may
+        // have stopped it.
+        if (share != before.torrent_keep_sharing || !limits.stops_as(&was))
             && (self.settings.shares_finished() || share != before.torrent_keep_sharing)
         {
             self.torrent_host.set_sharing(
@@ -919,6 +921,9 @@ impl App {
                 self.complete_torrents(),
                 share,
             );
+        }
+        if limits != was {
+            self.ask_limit_removals();
         }
     }
 
@@ -1169,6 +1174,7 @@ impl App {
                     || s.torrent_stop_inactive_on;
                 let at = crate::i18n::t(STOP_AT[usize::from(s.torrent_stop_all)]);
                 let r = Row::new(crate::i18n::t(STOP_AT_TITLE))
+                    .summary(crate::i18n::t(crate::torrentdlg::ALL_LIMITS_HINT))
                     .trailing(Trailing::Value(at))
                     .enabled(limited);
                 if kit::row(ui, id("stop-at"), &r).clicked() {
@@ -1179,9 +1185,7 @@ impl App {
                         [usize::from(s.sharing_limits().then == crate::torrents::ShareEnd::Remove)],
                 );
                 let then_title = no_colon(crate::i18n::t("When a limit is reached:"));
-                let r = Row::new(then_title)
-                    .trailing(Trailing::Value(then))
-                    .enabled(limited);
+                let r = Row::new(then_title).summary(then).enabled(limited);
                 if kit::row(ui, id("stop-then"), &r).clicked() {
                     tap = Tap::Open(Edit::StopThen);
                 }

@@ -25,7 +25,14 @@ Under **Keep sharing torrents after they finish**, four limits stop a finished t
 - **Stop sharing once other seeds reach**: once that many other seeds (peers that have the whole torrent) share it too, so your copy isn't needed. Off by default, 2 when turned on. The torrent's **General** tab shows the count.
 - **Stop sharing after sending nothing for … minutes**: once it has been shared that long without anyone taking anything from it. Off by default, 1440 (a day) when turned on.
 
-Then choose how the limits that are on work together: **At the first limit reached** (the default) or **Only once all are reached**. **When a limit is reached:** **Stop sharing** (the default: it stays in the list) or **Remove it from the list** (its files stay).
+Then choose how the limits that are on work together: **At the first limit reached** (the default) or **Only once all are reached**. With all of them, a torrent nobody downloads from may never reach its share ratio: it is then shared until you stop it.
+
+**When a limit is reached:**
+
+- **Stop sharing** (the default): the torrent stays in the list.
+- **Remove from the list, keep the files**: the torrent leaves the list, and its files stay on the disk. A line under the list says how many went (a short message on a phone). When the limits you just set would take torrents off the list at once, MDM asks first: **Remove from the list**, or **Only save the settings**, which keeps those torrents in the list, no longer shared.
+
+A finished torrent you start again by hand is only stopped by a limit, never taken off the list. The time the computer sleeps doesn't count, neither as sharing nor as sending nothing.
 
 A torrent with its own limits (right-click → **Torrent** → **Share limits...**) follows those instead. A torrent stopped by a limit says so in its event log and isn't shared again when MDM starts; raise or turn off the limit to share it again. The details are in [Torrent settings](torrents.md#torrent-settings).
 
