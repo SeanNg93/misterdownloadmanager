@@ -34947,6 +34947,16 @@ mod share_limit_tests {
             }
         }
 
+        /// Torrent `hash` is out of the session, and nothing of that is still under way: gone
+        /// from what the session last read too, which follows a moment after.
+        fn unshared(&mut self, hash: &str) {
+            self.until("not shared", |s| {
+                !s.session.has(hash)
+                    && s.session.seen(hash).is_none()
+                    && !s.app.torrent_host.busy(hash)
+            });
+        }
+
         /// A few more looks: whatever would still come has the time to.
         fn looks(&mut self) {
             for _ in 0..20 {
@@ -35033,7 +35043,7 @@ mod share_limit_tests {
         let mut s = Shared::new(1, settings);
         let hash = s.spec(1).hash.clone();
         s.sent_whole(1);
-        s.until("not shared", |s| !s.session.has(&hash));
+        s.unshared(&hash);
         s.looks();
         assert_eq!(s.listed(), [1]);
         assert_eq!(s.app.items[0].sharing, crate::torrents::ShareNow::Off);
@@ -35049,7 +35059,7 @@ mod share_limit_tests {
         let hash = s.spec(1).hash.clone();
         s.app.finishing.push((1, Instant::now()));
         s.sent_whole(1);
-        s.until("not shared", |s| !s.session.has(&hash));
+        s.unshared(&hash);
         s.looks();
         assert_eq!(s.listed(), [1], "its window is still to close");
         s.app.finishing.clear();
@@ -35131,14 +35141,14 @@ mod share_limit_tests {
         );
         let hash = s.spec(1).hash.clone();
         s.app.stop_sharing(&[1]);
-        s.until("not shared", |s| !s.session.has(&hash));
+        s.unshared(&hash);
         // Another limit does share it again, so the look below would see it.
         s.set(|to| to.torrent_stop_ratio = 200);
-        s.until("shared again", |s| s.app.items[0].sharing.stoppable());
-        s.app.stop_sharing(&[1]);
-        s.until("not shared", |s| {
-            !s.session.has(&hash) && !s.app.torrent_host.busy(&hash)
+        s.until("shared again", |s| {
+            s.app.items[0].sharing.stoppable() && !s.app.torrent_host.busy(&hash)
         });
+        s.app.stop_sharing(&[1]);
+        s.unshared(&hash);
         s.set(|to| to.torrent_stop_then = ShareEnd::Remove);
         assert!(s.app.limit_ask.is_none(), "it isn't shared: nothing to ask");
         s.looks();
