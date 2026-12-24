@@ -34948,13 +34948,15 @@ mod share_limit_tests {
         }
 
         /// Torrent `hash` is out of the session, and nothing of that is still under way: gone
-        /// from what the session last read too, which follows a moment after.
+        /// from what the session last read too, which follows a moment after, and its row was
+        /// looked at since (it says shared until then).
         fn unshared(&mut self, hash: &str) {
             self.until("not shared", |s| {
                 !s.session.has(hash)
                     && s.session.seen(hash).is_none()
                     && !s.app.torrent_host.busy(hash)
             });
+            self.app.torrent_accounts();
         }
 
         /// A few more looks: whatever would still come has the time to.
@@ -35145,7 +35147,9 @@ mod share_limit_tests {
         // Another limit does share it again, so the look below would see it.
         s.set(|to| to.torrent_stop_ratio = 200);
         s.until("shared again", |s| {
-            s.app.items[0].sharing.stoppable() && !s.app.torrent_host.busy(&hash)
+            s.session.has(&hash)
+                && s.app.items[0].sharing.stoppable()
+                && !s.app.torrent_host.busy(&hash)
         });
         s.app.stop_sharing(&[1]);
         s.unshared(&hash);
