@@ -60,6 +60,14 @@
 #. "Keep sharing?" window, a point: sharing stops by itself once {n} other people have the whole torrent and share it (seeds), the number set in Torrent settings
 #. {n} = a number (keep the braces as they are)
 @plural	It stops by itself once {n} other seed has the whole torrent.|It stops by itself once {n} other seeds have the whole torrent.	It stops by itself once {n} other seed has the whole torrent.|It stops by itself once {n} other seeds have the whole torrent.
+#. count in the main window
+#. under the download list (a phone: a short message): {n} finished torrents reached a sharing limit, and MDM took them off the list; their files are still on the disk. Short
+#. {n} = a number (keep the braces as they are)
+@plural	Limit reached: {n} torrent off the list, files kept|Limit reached: {n} torrents off the list, files kept	Limit reached: {n} torrent off the list, files kept|Limit reached: {n} torrents off the list, files kept
+#. count in the main window
+#. under the download list (a phone: a short message): {n} finished torrents reached their own sharing limit, and MDM removed them and deleted their files, as the person had chosen. Short
+#. {n} = a number (keep the braces as they are)
+@plural	Limit reached: {n} torrent removed with its files|Limit reached: {n} torrents removed with their files	Limit reached: {n} torrent removed with its files|Limit reached: {n} torrents removed with their files
 #. count in rssdlg.rs
 #. RSS feeds window, Download rules: how many articles the feeds hold now that the rule matches (it adds only new ones)
 #. {n} = a number (keep the braces as they are)
@@ -288,14 +296,6 @@
 #. a question after OK in Torrent settings, its headline: with the limits just set, {n} finished torrents would leave the download list at once
 #. {n} = a number (keep the braces as they are)
 @plural	{n} torrent has already reached a limit. Remove it from the list?|{n} torrents have already reached a limit. Remove them from the list?	{n} torrent has already reached a limit. Remove it from the list?|{n} torrents have already reached a limit. Remove them from the list?
-#. count in the main window
-#. under the download list (a phone: a short message): {n} finished torrents reached a sharing limit, and MDM took them off the list; their files are still on the disk. Short
-#. {n} = a number (keep the braces as they are)
-@plural	{n} torrent reached its limit and was removed from the list, files kept|{n} torrents reached their limit and were removed from the list, files kept	{n} torrent reached its limit and was removed from the list, files kept|{n} torrents reached their limit and were removed from the list, files kept
-#. count in the main window
-#. under the download list (a phone: a short message): {n} finished torrents reached their own sharing limit, and MDM removed them and deleted their files, as the person had chosen. Short
-#. {n} = a number (keep the braces as they are)
-@plural	{n} torrent reached its limit and was removed with its files|{n} torrents reached their limit and were removed with their files	{n} torrent reached its limit and was removed with its files|{n} torrents reached their limit and were removed with their files
 #. count in the main window
 #. event log entry: trackers were added to the torrent
 #. {n} = a number (keep the braces as they are)

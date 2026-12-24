@@ -4072,7 +4072,8 @@ impl App {
             &left,
             &whole,
             winui::MUTED(),
-            o.x + w / 2.0,
+            // Half the strip each, or all of it when nothing stands on the right.
+            o.x + if right.is_some() { w / 2.0 } else { w - 10.0 },
             "strip-left",
         );
         if let Some(right) = right {
@@ -24323,16 +24324,16 @@ impl LimitLeft {
             // i18n: under the download list (a phone: a short message): {n} finished torrents reached a sharing limit, and MDM took them off the list; their files are still on the disk. Short
             parts.push(crate::i18n::tn(
                 self.kept,
-                "{n} torrent reached its limit and was removed from the list, files kept",
-                "{n} torrents reached their limit and were removed from the list, files kept",
+                "Limit reached: {n} torrent off the list, files kept",
+                "Limit reached: {n} torrents off the list, files kept",
             ));
         }
         if self.deleted > 0 {
             // i18n: under the download list (a phone: a short message): {n} finished torrents reached their own sharing limit, and MDM removed them and deleted their files, as the person had chosen. Short
             parts.push(crate::i18n::tn(
                 self.deleted,
-                "{n} torrent reached its limit and was removed with its files",
-                "{n} torrents reached their limit and were removed with their files",
+                "Limit reached: {n} torrent removed with its files",
+                "Limit reached: {n} torrents removed with their files",
             ));
         }
         (!parts.is_empty()).then(|| parts.join("   "))
@@ -34801,6 +34802,9 @@ mod share_limit_tests {
     struct Shared {
         app: TestApp,
         session: Arc<Torrents>,
+        /// This test's number, in its torrents' names: the tests share one data folder, where
+        /// each torrent's own files go by what it is.
+        test: u64,
         /// After the App and its session: their files.
         dir: tempfile::TempDir,
     }
@@ -34808,6 +34812,8 @@ mod share_limit_tests {
     impl Shared {
         /// `n` finished torrents (ids 1 to `n`), every one shared now.
         fn new(n: u64, settings: Settings) -> Self {
+            static TESTS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+            let test = TESTS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
             own_data_dir();
             let rt = TestRuntime::running(2);
             let dir = tempfile::tempdir().unwrap();
@@ -34823,7 +34829,7 @@ mod share_limit_tests {
                 .unwrap();
                 let mut items = Vec::new();
                 for id in 1..=n {
-                    let name = format!("Set {id}");
+                    let name = format!("Set {test}-{id}");
                     let folder = root.join(&name);
                     std::fs::create_dir_all(&folder).unwrap();
                     for (file, byte) in [("a.bin", id as u8), ("b.bin", 100 + id as u8)] {
@@ -34846,6 +34852,8 @@ mod share_limit_tests {
                         .add(&bytes, &folder, None, Vec::new(), false)
                         .await
                         .unwrap();
+                    // What sharing it again reads.
+                    crate::torrents::save_torrent(&hash, &bytes).unwrap();
                     let url = format!("magnet:?xt=urn:btih:{hash}").parse().unwrap();
                     let mut item = Item::new(id, url, folder.clone(), Category::Torrents);
                     item.status = Status::Complete;
@@ -34853,6 +34861,7 @@ mod share_limit_tests {
                     item.torrent = Some(crate::torrents::TorrentSpec {
                         hash,
                         folder,
+                        create_subfolder: true,
                         ..serde_json::from_str(r#"{"hash":"","files":null,"folder":"set"}"#)
                             .unwrap()
                     });
@@ -34869,7 +34878,12 @@ mod share_limit_tests {
             };
             let mut app = TestApp::new(rt, loaded, crate::Start::Shown);
             app.torrent_host = crate::torrents::Host::running(session.clone());
-            let mut shared = Shared { app, session, dir };
+            let mut shared = Shared {
+                app,
+                session,
+                test,
+                dir,
+            };
             shared.until("all shared", |s| {
                 s.app.items.iter().all(|i| i.sharing.stoppable())
             });
@@ -34923,7 +34937,11 @@ mod share_limit_tests {
         fn assert_files(&self, n: u64) {
             for id in 1..=n {
                 for (file, byte) in [("a.bin", id as u8), ("b.bin", 100 + id as u8)] {
-                    let path = self.dir.path().join(format!("Set {id}")).join(file);
+                    let path = self
+                        .dir
+                        .path()
+                        .join(format!("Set {}-{id}", self.test))
+                        .join(file);
                     let there = std::fs::read(&path).unwrap_or_else(|e| panic!("{path:?}: {e}"));
                     assert!(there == vec![byte; HALF], "{path:?} changed");
                 }
@@ -34957,7 +34975,7 @@ mod share_limit_tests {
         assert!(s.app.notice.is_none() && s.app.limit_ask.is_none());
         let said = s.app.limit_left.text().expect("said under the list");
         assert!(
-            said.starts_with("3 torrents") && said.contains("files kept"),
+            said.contains("3 torrents") && said.contains("files kept"),
             "{said}"
         );
     }
@@ -35036,7 +35054,11 @@ mod share_limit_tests {
             let ask = s.app.limit_ask.as_ref().expect("asked first");
             assert!(ask.ids.iter().eq(&[1, 2]), "{:?}", ask.ids);
             let choice = App::limit_choice(2, false);
-            assert!(choice.heading.starts_with("2 torrents"), "{}", choice.heading);
+            assert!(
+                choice.heading.starts_with("2 torrents"),
+                "{}",
+                choice.heading
+            );
             s.looks();
             assert_eq!(s.listed(), [1, 2, 3], "nothing goes before the answer");
             s.app.limit_answered(remove);
@@ -35067,6 +35089,13 @@ mod share_limit_tests {
         let hash = s.spec(1).hash.clone();
         s.app.stop_sharing(&[1]);
         s.until("not shared", |s| !s.session.has(&hash));
+        // Another limit does share it again, so the look below would see it.
+        s.set(|to| to.torrent_stop_ratio = 200);
+        s.until("shared again", |s| s.app.items[0].sharing.stoppable());
+        s.app.stop_sharing(&[1]);
+        s.until("not shared", |s| {
+            !s.session.has(&hash) && !s.app.torrent_host.busy(&hash)
+        });
         s.set(|to| to.torrent_stop_then = ShareEnd::Remove);
         assert!(s.app.limit_ask.is_none(), "it isn't shared: nothing to ask");
         s.looks();
@@ -35124,7 +35153,10 @@ mod share_limit_tests {
         };
         for (limits, says) in [
             (ratio, "a share ratio of 1.00"),
-            (SharingLimits { all: true, ..ratio }, "a share ratio of 1.00"),
+            (
+                SharingLimits { all: true, ..ratio },
+                "a share ratio of 1.00",
+            ),
             (idle, "after sending nothing for 5 min"),
             (both, "at the first limit"),
             (all, "all the limits"),
@@ -35166,7 +35198,10 @@ mod share_limit_tests {
         assert!(!left.over(false, t + Duration::from_secs(61)), "more went");
         left.add(1, true);
         let said = left.text().unwrap();
-        assert!(said.contains("2 torrents") && said.contains("with its files"), "{said}");
+        assert!(
+            said.contains("2 torrents") && said.contains("with its files"),
+            "{said}"
+        );
     }
 }
 
