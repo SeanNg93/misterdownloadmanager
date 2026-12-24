@@ -9028,7 +9028,7 @@
 	with Add URL	with Add URL
 #. text in the Add torrent window
 #. Torrent settings, under "At the first limit reached" and "Only once all are reached": with the second one, a torrent that nobody downloads from may never reach every limit
-	With all of them, a torrent nobody downloads from may be shared until you stop it.	With all of them, a torrent nobody downloads from may be shared until you stop it.
+	With all of them, sharing may never stop by itself.	With all of them, sharing may never stop by itself.
 #. text in the Add torrent window
 #. Torrent settings, under "Use the proxy"
 	With it, incoming connections, the DHT and local peers are off.	With it, incoming connections, the DHT and local peers are off.

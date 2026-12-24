@@ -1456,10 +1456,9 @@ pub struct Seeding {
 
 // i18n: Torrent settings, what happens once a limit is reached: the torrent leaves the download list, and its files stay on the disk. As short as it can be: a list's choice
 pub const REMOVE_KEEP_FILES: &str = crate::i18n::mark("Remove from the list, keep the files");
-// i18n: Torrent settings, under "At the first limit reached" and "Only once all are reached": with the second one, a torrent that nobody downloads from may never reach every limit
-pub const ALL_LIMITS_HINT: &str = crate::i18n::mark(
-    "With all of them, a torrent nobody downloads from may be shared until you stop it.",
-);
+pub const ALL_LIMITS_HINT: &str =
+    // i18n: Torrent settings, under "At the first limit reached" and "Only once all are reached": with the second one, a torrent that nobody downloads from may never reach every limit
+    crate::i18n::mark("With all of them, sharing may never stop by itself.");
 
 /// Torrent settings' choices of what happens at a seeding limit, in the list's order (taking
 /// the files off the disk too is a torrent's own Share limits' only).
